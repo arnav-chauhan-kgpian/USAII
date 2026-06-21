@@ -1,0 +1,28 @@
+{
+  "name": "sentinel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Your AI Case Worker for Public Benefits",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "type-check": "turbo type-check",
+    "test": "turbo test",
+    "api:dev": "cd apps/api/src && python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000",
+    "api:test": "cd apps/api && python -m pytest -q",
+    "db:migrate": "echo 'Schema loads via infra/postgres/init.sql on docker compose up — see docs/deployment.md'",
+    "db:reset": "echo 'Schema loads via infra/postgres/init.sql on docker compose up — see docs/deployment.md'",
+    "infra:up": "docker-compose -f infra/docker/docker-compose.dev.yml up -d",
+    "infra:down": "docker-compose -f infra/docker/docker-compose.dev.yml down",
+    "infra:logs": "docker-compose -f infra/docker/docker-compose.dev.yml logs -f"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "packageManager": "pnpm@9.0.0"
+}

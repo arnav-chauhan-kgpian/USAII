@@ -1,0 +1,35 @@
+# Sentinel API — runtime dependencies (pinned-ish for reproducible Render builds)
+fastapi[standard]>=0.115.0
+uvicorn[standard]>=0.32.0
+gunicorn>=23.0.0
+
+# Database
+sqlalchemy[asyncio]>=2.0.36
+asyncpg>=0.30.0
+aiosqlite>=0.20.0
+pgvector>=0.3.6
+
+# AI engine (packages/ai) — the REST API uses the deterministic eligibility
+# engine + knowledge seed + OpenAI/Groq narration. It does NOT import the
+# LangGraph agent orchestrator (graphs/, tools/, memory/checkpointer) — verified
+# by runtime import tracing — so langchain/langgraph are intentionally excluded
+# to keep the image small enough for the free-tier 512MB instance. Re-add only
+# if you serve the agent graphs.
+openai>=1.57.0
+networkx>=3.3
+pydantic>=2.9.0
+pydantic-settings>=2.6.0
+pgvector>=0.3.6
+
+# Infra / resilience
+redis>=5.2.0
+slowapi>=0.1.9
+tenacity>=9.0.0
+python-multipart>=0.0.12
+pillow>=11.0.0
+python-dateutil>=2.9.0
+
+# Observability
+structlog>=24.4.0
+sentry-sdk[fastapi]>=2.18.0
+prometheus-client>=0.21.0

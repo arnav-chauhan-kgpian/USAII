@@ -1,0 +1,22 @@
+# Keep Docker build context small and reproducible
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+**/build
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+.git
+.github
+**/.env
+**/.env.*
+!**/.env.example
+**/*.db
+**/*.log
+.venv
+**/.venv
+docs/screenshots
+*.md

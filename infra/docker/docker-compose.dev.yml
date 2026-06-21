@@ -1,0 +1,60 @@
+version: "3.9"
+
+# =============================================================================
+# Sentinel — Docker Compose (Development)
+# Only starts infrastructure; app services run locally via pnpm dev
+# =============================================================================
+
+networks:
+  sentinel_net:
+    driver: bridge
+
+volumes:
+  postgres_data_dev:
+  redis_data_dev:
+
+services:
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: sentinel_postgres_dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: sentinel
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+      - ./../../infra/postgres/init.sql:/docker-entrypoint-initdb.d/01_init.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - sentinel_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sentinel"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: sentinel_redis_dev
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data_dev:/data
+    networks:
+      - sentinel_net
+
+  # Flower — Celery monitoring (dev only)
+  flower:
+    image: mher/flower:2.0
+    container_name: bb_flower
+    command: celery flower --broker=redis://redis:6379/1 --port=5555
+    ports:
+      - "5555:5555"
+    networks:
+      - sentinel_net
+    depends_on:
+      - redis

@@ -1,0 +1,51 @@
+# ─── Secrets (CRITICAL — never commit) ───────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# ─── Node / pnpm ─────────────────────────────────────────────────────────────
+node_modules/
+.pnpm-store/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+.turbo/
+
+# ─── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+.uv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# ─── Editors / OS ────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+
+# ─── Logs / local data ───────────────────────────────────────────────────────
+*.log
+logs/
+pgdata/
+redis-data/
+*.local
+
+# ─── API local DB (SQLite) ───────────────────────────────────────────────────
+*.db
+benefit_bridge.db
+test_benefit_bridge.db

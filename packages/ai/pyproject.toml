@@ -1,0 +1,40 @@
+[project]
+name = "sentinel-ai-core"
+version = "0.1.0"
+description = "Multi-agent AI Case Worker — Sentinel"
+requires-python = ">=3.12"
+
+dependencies = [
+    "openai>=1.57.0",
+    "langchain>=0.3.0",
+    "langchain-openai>=0.2.0",
+    "langchain-core>=0.3.0",
+    "langgraph>=0.2.0",
+    "langgraph-checkpoint-postgres>=2.0.0",
+    "pydantic>=2.9.0",
+    "pydantic-ai>=0.0.14",
+    "asyncpg>=0.30.0",
+    "pgvector>=0.3.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"

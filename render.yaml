@@ -1,0 +1,86 @@
+# =============================================================================
+# Sentinel — Render Blueprint (FREE TIER)
+# "The First Benefits AI That Knows When Not To Decide."
+#
+# Import: Render Dashboard → New → Blueprint → point at this repo.
+# All services use Render's free plan (no payment required).
+#
+# Free-tier notes:
+#  • Web services spin down after ~15 min idle and cold-start on next request.
+#  • Free Postgres is time-limited (Render expires it after ~90 days).
+#  • No background workers / Redis on free — OCR + LLM narration run inline in
+#    the API; rate limiting uses in-memory storage. (Add them back on a paid
+#    plan via the worker/ + Redis blocks — see git history.)
+# =============================================================================
+
+databases:
+  - name: sentinel-postgres
+    databaseName: sentinel
+    user: sentinel
+    plan: free
+
+services:
+  # ---------------------------------------------------------------------------
+  # API — FastAPI + the deterministic eligibility engine
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: sentinel-api
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sentinel-postgres
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: ENVIRONMENT
+        value: production
+      - key: ENABLE_LLM
+        value: "true"
+      - key: LLM_PROVIDER
+        value: groq
+      - key: GROQ_API_KEY
+        sync: false              # set in dashboard (secret) — free at console.groq.com
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: OPENAI_API_KEY
+        sync: false              # optional
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://sentinel-web.onrender.com
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SENTRY_DSN
+        sync: false
+
+  # ---------------------------------------------------------------------------
+  # Web — Next.js frontend (the demo is fully client-side)
+  # ---------------------------------------------------------------------------
+  - type: web
+    name: sentinel-web
+    runtime: docker
+    dockerfilePath: ./apps/web/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        fromService:
+          type: web
+          name: sentinel-api
+          property: host
+      - key: NEXT_PUBLIC_DEMO_MODE
+        value: "true"
+      - key: NODE_ENV
+        value: production
+      # Server-side Groq key for the AI Case Worker + AI explanations
+      # (kept secret — never exposed to the browser). Set in the dashboard.
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
